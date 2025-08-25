@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Loja da Tia — Catálogo</title>
+  <meta name="description" content="Catálogo simples de produtos com botões de compra via WhatsApp." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f8fafc; /* slate-50 */
+      --card:#ffffff; /* white */
+      --text:#0f172a; /* slate-900 */
+      --muted:#475569; /* slate-600 */
+      --brand:#7c3aed; /* violet-600 */
+      --brand-2:#a78bfa; /* violet-300 */
+      --ok:#10b981; /* emerald-500 */
+      --chip:#e2e8f0; /* slate-200 */
+      --ring: rgba(124, 58, 237, .25);
+      --shadow: 0 10px 18px rgba(2,8,23,.05), 0 4px 8px rgba(2,8,23,.04);
+      --radius: 16px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0; font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu; background:var(--bg); color:var(--text);}
+    .container{max-width:1100px; margin:0 auto; padding:24px;}
+    header{position:sticky; top:0; z-index:10; background:linear-gradient(180deg, rgba(248,250,252,0.98) 0%, rgba(248,250,252,0.85) 100%); backdrop-filter:saturate(150%) blur(6px); border-bottom:1px solid #e2e8f0;}
+    .hero{display:flex; gap:20px; align-items:center; padding:20px 0;}
+    .brand{display:flex; align-items:center; gap:12px}
+    .logo{width:44px; height:44px; border-radius:12px; background:linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow:var(--shadow)}
+    h1{font-size:1.5rem; margin:0}
+    .tagline{color:var(--muted); font-size:.95rem}
+
+    .toolbar{display:grid; grid-template-columns: 1fr; gap:12px; padding:12px 0 20px}
+    @media(min-width:720px){.toolbar{grid-template-columns: 1.2fr .9fr .9fr .7fr}}
+
+    .input, .select{width:100%; padding:12px 14px; border:1px solid #e2e8f0; border-radius:12px; background:#fff; outline:none; box-shadow:0 0 0 0 var(--ring); transition:.2s}
+    .input:focus, .select:focus{border-color:var(--brand-2); box-shadow:0 0 0 6px var(--ring)}
+
+    .chips{display:flex; flex-wrap:wrap; gap:8px}
+    .chip{padding:6px 10px; background:var(--chip); border-radius:999px; font-size:.85rem; cursor:pointer; user-select:none}
+    .chip.active{background:var(--brand-2); color:#1e1b4b; font-weight:600}
+
+    .grid{display:grid; grid-template-columns: repeat(1, minmax(0,1fr)); gap:16px}
+    @media(min-width:560px){.grid{grid-template-columns: repeat(2, minmax(0,1fr))}}
+    @media(min-width:920px){.grid{grid-template-columns: repeat(3, minmax(0,1fr))}}
+
+    .card{background:var(--card); border:1px solid #e2e8f0; border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow); display:flex; flex-direction:column}
+    .thumb{aspect-ratio: 1 / 1; width:100%; object-fit:cover; background:#f1f5f9}
+    .content{padding:14px; display:flex; flex-direction:column; gap:8px}
+    .title{font-size:1rem; font-weight:600; line-height:1.2}
+    .desc{color:var(--muted); font-size:.9rem; min-height:2.6em}
+    .row{display:flex; align-items:center; justify-content:space-between; gap:12px}
+    .price{font-size:1.05rem; font-weight:700}
+    .old{color:#64748b; text-decoration: line-through; font-weight:500; font-size:.95rem}
+    .badge{align-self:flex-start; background:#ecfeff; color:#155e75; border:1px solid #a5f3fc; padding:4px 8px; border-radius:999px; font-size:.75rem; font-weight:600}
+
+    .btn{cursor:pointer; border:0; border-radius:12px; padding:12px 14px; font-weight:700; box-shadow:var(--shadow); background:linear-gradient(135deg,var(--brand),var(--brand-2)); color:white; transition: transform .06s ease}
+    .btn:active{transform: translateY(1px)}
+
+    footer{margin:36px 0 24px; text-align:center; color:var(--muted)}
+    .contact{margin-top:8px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap}
+    .link{padding:8px 12px; border-radius:999px; border:1px solid #e2e8f0; background:#fff; text-decoration:none; color:var(--text)}
+
+    .empty{padding:30px; text-align:center; color:var(--muted)}
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="hero">
+        <div class="brand">
+          <div class="logo" aria-hidden="true"></div>
+          <div>
+            <h1>Loja da Tia</h1>
+            <div class="tagline">Catálogo de produtos com pedido via WhatsApp</div>
+          </div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <input id="q" class="input" placeholder="Buscar produto... (ex.: hidratante, perfume)" />
+        <select id="category" class="select"></select>
+        <select id="sort" class="select">
+          <option value="relevance">Ordenar: Relevância</option>
+          <option value="price-asc">Preço: menor para maior</option>
+          <option value="price-desc">Preço: maior para menor</option>
+          <option value="bestseller">Mais vendidos</option>
+          <option value="new">Novidades</option>
+        </select>
+        <select id="promo" class="select">
+          <option value="all">Promoções: todas</option>
+          <option value="on">Apenas em promoção</option>
+          <option value="off">Sem promoção</option>
+        </select>
+      </div>
+      <div class="chips" id="chips"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="grid" class="grid"></div>
+    <div id="empty" class="empty" style="display:none">Nenhum produto encontrado. Tente limpar filtros ou buscar por outro termo.</div>
+  </main>
+
+  <footer class="container">
+    <div>© <span id="year"></span> Loja da Tia — Catálogo simples</div>
+    <div class="contact">
+      <a class="link" id="waLink" target="_blank" rel="noopener">Falar no WhatsApp</a>
+      <a class="link" href="mailto:contato@sualoja.com">E-mail</a>
+      <a class="link" href="#">Instagram</a>
+    </div>
+  </footer>
+
+  <script>
+    // ======== CONFIGURAÇÕES RÁPIDAS ========
+    // 1) Coloque o número do WhatsApp com DDI +55 e DDD, apenas dígitos
+    const WHATSAPP_NUMBER = "5599999999999"; // ex.: 55 99 99999-9999 -> "5599999999999"
+
+    // 2) Edite o nome da loja (aparece no topo e nas mensagens)
+    const STORE_NAME = "Loja da Tia";
+
+    // 3) Cadastre os produtos aqui
+    const products = [
+      {
+        id: "p01",
+        name: "Colônia Kaiak 100ml",
+        price: 139.9,
+        oldPrice: 169.9,
+        category: "Perfumaria",
+        tags: ["masculino", "fresco"],
+        image: "https://images.unsplash.com/photo-1520975922284-9f8b6dd0fdfd?q=80&w=1200&auto=format&fit=crop",
+        description: "Fragrância fresca para o dia a dia.",
+        bestseller: true,
+        createdAt: "2025-07-15"
+      },
+      {
+        id: "p02",
+        name: "Ekos Castanha Polpa Hidratante 200ml",
+        price: 49.9,
+        oldPrice: null,
+        category: "Corpo & Banho",
+        tags: ["hidratação", "castanha"],
+        image: "https://images.unsplash.com/photo-1585776245991-cf89dd7fc73a?q=80&w=1200&auto=format&fit=crop",
+        description: "Hidratação profunda para mãos e corpo.",
+        bestseller: true,
+        createdAt: "2025-08-01"
+      },
+      {
+        id: "p03",
+        name: "Tododia Macadâmia Creme Corporal 400ml",
+        price: 38.9,
+        oldPrice: 44.9,
+        category: "Corpo & Banho",
+        tags: ["nutrição", "macadâmia"],
+        image: "https://images.unsplash.com/photo-1556228720-195a672e8a03?q=80&w=1200&auto=format&fit=crop",
+        description: "Nutrição e toque aveludado para a pele.",
+        bestseller: false,
+        createdAt: "2025-06-20"
+      },
+      {
+        id: "p04",
+        name: "Maquiagem Batom Hidratante Nude",
+        price: 29.9,
+        oldPrice: null,
+        category: "Maquiagem",
+        tags: ["batom", "nude"],
+        image: "https://images.unsplash.com/photo-1585238342028-4bbc3e0b2b7c?q=80&w=1200&auto=format&fit=crop",
+        description: "Acabamento cremoso com hidratação.",
+        bestseller: false,
+        createdAt: "2025-08-10"
+      },
+      {
+        id: "p05",
+        name: "Shampoo Reparador 300ml",
+        price: 32.0,
+        oldPrice: 39.9,
+        category: "Cabelos",
+        tags: ["reparação", "brilho"],
+        image: "https://images.unsplash.com/photo-1612753753296-1b2da9a156c7?q=80&w=1200&auto=format&fit=crop",
+        description: "Repara e fortalece os fios.",
+        bestseller: true,
+        createdAt: "2025-05-30"
+      }
+    ];
+
+    // ======== LÓGICA DO CATÁLOGO ========
+    const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+    const q = document.getElementById('q');
+    const category = document.getElementById('category');
+    const sort = document.getElementById('sort');
+    const promo = document.getElementById('promo');
+    const grid = document.getElementById('grid');
+    const empty = document.getElementById('empty');
+    const chipsEl = document.getElementById('chips');
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+    const waLink = document.getElementById('waLink');
+    waLink.href = `https://wa.me/${WHATSAPP_NUMBER}`;
+
+    // Filtros de chips rápidos (tags).
+    let activeTag = null;
+
+    function unique(arr){ return [...new Set(arr)]; }
+
+    function buildCategories(){
+      const cats = ['Todas', ...unique(products.map(p=>p.category))];
+      category.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
+    }
+
+    function buildChips(){
+      const allTags = unique(products.flatMap(p => p.tags || []));
+      chipsEl.innerHTML = allTags.map(tag => `<span class="chip" data-tag="${tag}">#${tag}</span>`).join('');
+      chipsEl.addEventListener('click', (e)=>{
+        const chip = e.target.closest('.chip');
+        if(!chip) return;
+        const tag = chip.dataset.tag;
+        if(activeTag === tag){ activeTag = null; }
+        else { activeTag = tag; }
+        [...chipsEl.querySelectorAll('.chip')].forEach(c=> c.classList.toggle('active', c.dataset.tag===activeTag));
+        render();
+      });
+    }
+
+    function applyFilters(list){
+      const term = (q.value||'').trim().toLowerCase();
+      const cat = category.value || 'Todas';
+      const promoFilter = promo.value; // all | on | off
+
+      let filtered = list.filter(p => {
+        const termOk = !term || [p.name, p.description, ...(p.tags||[])].join(' ').toLowerCase().includes(term);
+        const catOk = (cat==='Todas') || p.category===cat;
+        const tagOk = !activeTag || (p.tags||[]).includes(activeTag);
+        const promoOk = promoFilter==='all' || (promoFilter==='on' ? !!p.oldPrice : !p.oldPrice);
+        return termOk && catOk && tagOk && promoOk;
+      });
+
+      switch (sort.value){
+        case 'price-asc': filtered.sort((a,b)=>a.price-b.price); break;
+        case 'price-desc': filtered.sort((a,b)=>b.price-a.price); break;
+        case 'bestseller': filtered.sort((a,b)=> (b.bestseller|0)-(a.bestseller|0)); break;
+        case 'new': filtered.sort((a,b)=> new Date(b.createdAt)-new Date(a.createdAt)); break;
+        default: /* relevance */
+          // simples: prioriza termo no nome, depois bestsellers, depois promo
+          const t = term;
+          filtered.sort((a,b)=>{
+            const an = a.name.toLowerCase().includes(t) ? 1 : 0;
+            const bn = b.name.toLowerCase().includes(t) ? 1 : 0;
+            if(bn!==an) return bn-an;
+            if((b.bestseller|0)!==(a.bestseller|0)) return (b.bestseller|0)-(a.bestseller|0);
+            const ap = a.oldPrice?1:0, bp=b.oldPrice?1:0; return bp-ap;
+          });
+      }
+      return filtered;
+    }
+
+    function render(){
+      const items = applyFilters(products);
+      grid.innerHTML = '';
+      empty.style.display = items.length? 'none' : 'block';
+      for(const p of items){
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <img class="thumb" src="${p.image}" alt="${p.name}">
+          <div class="content">
+            ${p.oldPrice ? `<span class="badge">Promo</span>`: ''}
+            <div class="title">${p.name}</div>
+            <div class="desc">${p.description||''}</div>
+            <div class="row">
+              <div class="row" style="gap:8px">
+                ${p.oldPrice ? `<span class="old">${BRL.format(p.oldPrice)}</span>`:''}
+                <span class="price">${BRL.format(p.price)}</span>
+              </div>
+              <button class="btn" data-id="${p.id}">Pedir no WhatsApp</button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      }
+    }
+
+    function openWhatsApp(product){
+      const text = `Olá, vim da *${STORE_NAME}* e quero comprar:%0A` +
+                   `• Produto: *${product.name}*%0A` +
+                   `• Preço: ${BRL.format(product.price)}%0A` +
+                   `• Quantidade: 1%0A%0A` +
+                   `Pode me informar formas de pagamento e prazo de entrega?`;
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${text}`;
+      window.open(url, '_blank');
+    }
+
+    grid.addEventListener('click', (e)=>{
+      const btn = e.target.closest('button.btn');
+      if(!btn) return;
+      const id = btn.dataset.id;
+      const product = products.find(p=>p.id===id);
+      if(product) openWhatsApp(product);
+    });
+
+    // Eventos dos controles
+    [q, category, sort, promo].forEach(el=> el.addEventListener('input', render));
+
+    // Inicialização
+    buildCategories();
+    buildChips();
+    render();
+  </script>
+</body>
+</html>
